@@ -24,7 +24,7 @@
             {{-- <p @if (Auth::user()) class="d-none" @else class="text-center" @endif>Looking for additional discount?</p> --}}
             <div class="cmn-btn text-center pt-3">
               @if (Auth::user())
-              <a class="btn btn-primary text-white" data-toggle="modal" data-target="#contactUser" role="button">Pay Now</a>
+              <a class="btn btn-primary text-white" data-toggle="modal" data-p="{{$package->id}}" data-target="#contactUser"  role="button">Pay Now</a>
               @else
               <a class="btn btn-primary" href="{{ route('register') }}" role="button">Register Now</a>
               @endif
@@ -102,6 +102,7 @@
               @csrf
             <div class="form-check">
               <input class="form-check-input" type="radio" name="payment" value="stripe" id="exampleRadios1">
+              <input type="hidden" name="p_type" value="">
               <label class="form-check-label" for="exampleRadios1">
                 <div class="pay-img">
                   <img src="{{ asset('frontend/images/stripe.png') }}" style="width: 200px" alt="">
@@ -120,4 +121,19 @@
 <!-- PayFirst Modal End -->
 @include('frontend.footer')
 @include('frontend.copyright')
+
+<script>
+  document.querySelectorAll('[data-toggle="modal"]').forEach(button => {
+    button.addEventListener('click', function() {
+        // data-p এর ভ্যালু ধরুন
+        const packageId = this.dataset.p; 
+        document.querySelectorAll('[name="p_type"]')[0].value=packageId;
+        console.log("Selected Package ID:", packageId);
+
+        // এখন এই আইডিটি মডালের কোনো ইনপুট ফিল্ডে বসাতে চাইলে:
+        // document.getElementById('package_id_input').value = packageId;
+    });
+});
+</script>
+
 @endsection

@@ -9,4 +9,6 @@ class Package extends Model
     protected $fillable = [
         'valid','price','note','views','name'
     ];
+
+
 }

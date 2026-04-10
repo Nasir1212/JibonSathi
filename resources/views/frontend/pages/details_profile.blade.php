@@ -333,10 +333,29 @@
                                 </div>
                                 <div class="border-btm"></div>
                                 <div class="row">
-                                    @if (Auth::user()->payment_exp < Carbon\Carbon::now()) <!-- Button trigger modal -->
-                                        <button type="button" class="btn btn-primary" data-toggle="modal"
-                                            data-target="#contactUser">Pay First</button>
-                                        @else
+                                @php
+                                $activePackage = auth()->user()->getActivePurchase();
+                                @endphp
+                           
+                                      
+
+                                        @if(auth()->user()->hasConnectedWith($user->id))
+                                         @php
+                                        $expiryDate =  $user->ConnectedWith->first()->created_at->addDays( $user->ConnectedWith->first()->purchase->package->valid );
+                                        $isExpired = now()->greaterThan($expiryDate); 
+                                        $daysLeft =  now()->diffInDays($expiryDate, false);
+                                         @endphp
+
+                                         @if($isExpired)
+                                            <p> Total Remaining Views {{ auth()->user()->totalRemainingViews() }}</p>
+                                           
+                                             <div class="col-lg-12">
+                                                   <div> 
+                                      <button class="btn btn-outline-warning text-dark" data-toggle="modal" data-target="#connectionModalReadd"> Readd As connection  </button>
+                                                   </div>
+                                             </div>
+                                      @else
+
                                         <div class="col-lg-6">
                                             <div class="basics">
                                                 <h6><strong>Phone Number : </strong>{{ $user->userphone }}</h6>
@@ -348,6 +367,23 @@
                                                 <h6><strong>Email : </strong>{{ $user->email }}</h6>
                                             </div>
                                         </div>
+                                        @endif
+                                        @elseif($activePackage)
+                                         <p> Total Remaining Views {{ auth()->user()->totalRemainingViews() }}</p>
+                                              <div class="col-lg-12">
+                                                   <div>
+                                             <button class="btn btn-primary" data-toggle="modal" data-target="#connectionModal"> Add As connection  </button>
+
+                                         </form>
+                                         </div>
+                                            
+                                            </div>
+                                         <br>
+                                      
+                                        @else
+                                          <button type="button" class="btn btn-primary" data-toggle="modal"
+                                            data-target="#contactUser">Pay First</button>
+                                       
                                         @endif
                                 </div>
                             </div>
@@ -361,11 +397,14 @@
                                 </div>
                                 <div class="border-btm"></div>
                                 <div class="row">
-                                    @if (Auth::user()->payment_exp < Carbon\Carbon::now()) <!-- Button trigger modal -->
-                                        <button type="button" class="btn btn-primary" data-toggle="modal"
-                                            data-target="#contactUser">Pay First</button>
+                                    
+                                    @if(auth()->user()->hasConnectedWith($user->id))
+                                      
+                                        
+                                        @if($isExpired)
+
                                         @else
-                                        <div class="gallery border p-4 mt-2">
+                                           <div class="gallery border p-4 mt-2">
                                             {{-- <div class="row"> --}}
                                             <div class="column col-md-2">
                                                 @if ($user->avatar == NULL)
@@ -472,6 +511,17 @@
                                             </div>
                                         </div>
                                         @endif
+                                        @elseif($activePackage)
+                                         
+                                              <div class="col-lg-12">
+                                                   <div>                                      
+                                            <button class="btn btn-primary" data-toggle="modal" data-target="#connectionModal"> Add As connection  </button>
+
+                                         </div>
+                                            
+                                            </div>
+                                         <br>                                     
+                                        @endif
                                 </div>
                             </div>
 
@@ -484,6 +534,67 @@
     </div>
 </section>
 <!-- View Profile Part End -->
+
+
+   <div class="modal fade" id="connectionModal" tabindex="-1" role="dialog" aria-labelledby="connectionModal" aria-hidden="true">
+      <div class="modal-dialog" role="document">
+        <form action="{{ route('get-contact-info', $user->id) }}" method="POST">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h6 class="modal-title" id="connectionModalLabel"> Under which package would you like to add this? </h6>
+          </div>
+          <div class="modal-body ">
+            <input type="hidden" name="biodata_id" value="{{ $user->id }}">
+            <input type="hidden" name="user_id" value="{{ auth()->id() }}">
+            @csrf
+            <div class="form-check">
+            <select name="package_purchase_id" class="form-control">
+                @foreach(auth()->user()->myPurchases as $purchase)
+                <option value="{{ $purchase->id }}">  Package <b > {{$purchase->package->name}} </b> Purchased on {{ $purchase->payment_date->format('Y-m-d') }}</option>
+                @endforeach
+            </select>
+            </div>   
+          </div>
+          <div class="modal-footer">
+             <button type="submit" class="btn btn-primary btn-sm">Add Connection</button>
+            <button type="button" class="btn btn-secondary btn-sm" data-dismiss="modal">Close</button>
+          </div>
+        </div>
+         </form>
+      </div>
+    </div>
+
+
+<!-- Readd Payment Part Start -->
+
+
+   <div class="modal fade" id="connectionModalReadd" tabindex="-1" role="dialog" aria-labelledby="connectionModalReadd" aria-hidden="true">
+      <div class="modal-dialog" role="document">
+        <form action="{{ route('re-get-contact-info') }}" method="POST">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h6 class="modal-title" id="connectionModalReaddLabel"> Under which package would you like to Readd this? </h6>
+          </div>
+          <div class="modal-body ">
+            <input type="hidden" name="biodata_id" value="{{ $user->id }}">
+            <input type="hidden" name="user_id" value="{{ auth()->id() }}">
+            @csrf
+            <div class="form-check">
+            <select name="package_purchase_id" class="form-control">
+                @foreach(auth()->user()->myPurchases as $purchase)
+                <option value="{{ $purchase->id }}">  Package <b > {{$purchase->package->name}} </b> Purchased on {{ $purchase->payment_date->format('Y-m-d') }}</option>
+                @endforeach
+            </select>
+            </div>   
+          </div>
+          <div class="modal-footer">
+             <button type="submit" class="btn btn-outline-warning btn-sm text-dark">Readd Connection</button>
+            <button type="button" class="btn btn-secondary btn-sm" data-dismiss="modal">Close</button>
+          </div>
+        </div>
+         </form>
+      </div>
+    </div>
 
 
 <!-- PayFirst Modal Start -->

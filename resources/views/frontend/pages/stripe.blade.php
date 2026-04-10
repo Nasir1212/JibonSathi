@@ -95,7 +95,7 @@
                                             <label>Select Package <span class="text-danger">*</span></label>
                                             <select name="totalCharge" class="form-control">
                                                 @foreach ($package_price as $package_price)
-                                                    <option value="{{ $package_price->id }}">For {{ $package_price->valid }} day ${{ $package_price->price }} View Limit {{ $package_price->views }}</option>
+                                                    <option  @selected($package_price->id == $p_type) value="{{ $package_price->id }}"> {{$package_price->name}} For {{ $package_price->valid }} day ${{ $package_price->price }} View Limit {{ $package_price->views }}</option>
                                                 @endforeach
                                             </select>
                                         </div>

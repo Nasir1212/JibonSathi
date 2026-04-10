@@ -28,4 +28,17 @@ class MyPurchase extends Model
     {
         return $this->belongsTo(User::class);
     }
+
+       
+public function package() {
+    return $this->belongsTo(Package::class, 'package_id');
+}
+
+// এবং এটি AssignConnection এর সাথেও যুক্ত থাকবে
+public function usedConnections() {
+    return $this->hasMany(AssignConnection::class, 'package_purchase_id');
+}
+protected $casts = [
+    'payment_date' => 'datetime',
+];
 }

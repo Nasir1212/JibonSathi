@@ -15,7 +15,7 @@ use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\File; 
 use Stripe\Stripe;
 use Stripe\Charge;
-
+use App\Models\AssignConnection;
 class RegisteredUserController extends Controller
 {
     public function __construct()
@@ -74,13 +74,15 @@ class RegisteredUserController extends Controller
      */
     public function stripeCharge(Request $request)
     {
+
+    
         
         $totalCharge = $request->totalCharge;
         $packagePrice = Package::where('id', $totalCharge)->first();
       
         if (!$packagePrice) {
             session()->flash('danger', 'Select a valid package');
-            return redirect()->route('viewProfile');
+            return redirect()->route('myPurchase');
         }
 
         Stripe::setApiKey(env('STRIPE_SECRET'));
@@ -92,12 +94,14 @@ class RegisteredUserController extends Controller
 
             if ($request->coupon) {
                 $coupon = Coupon::where('coupon', $request->coupon)->where('coupon_status', 1)->first();
+             
                 if ($coupon) {
                     $discountValue = $coupon->discount;
                     $finalAmount = ($packagePrice->price - $discountValue) * 100;
+                    
                 } else {
                     session()->flash('danger', 'Your coupon is not valid');
-                    return redirect()->route('viewProfile');
+                    return redirect()->route('myPurchase');
                 }
             }
 
@@ -122,7 +126,7 @@ class RegisteredUserController extends Controller
                 ]);
 
             session()->flash('success', 'Your payment successfully accepted');
-            return redirect()->route('viewProfile');
+            return redirect()->route('myPurchase');
 
         } catch (\Exception $e) {
             session()->flash('danger', 'Error: ' . $e->getMessage());
@@ -138,7 +142,8 @@ class RegisteredUserController extends Controller
         $payment = $request->payment;
         if ($payment == 'stripe') {
             $package_price = Package::all();
-            return view('frontend.pages.stripe',compact('package_price'));
+            $p_type = $request->p_type;
+            return view('frontend.pages.stripe',compact('package_price','p_type'));
         } elseif ($payment == 'mastercard') {
             echo "I am from master card";
         } elseif ($payment == 'visa') {
@@ -154,7 +159,7 @@ class RegisteredUserController extends Controller
      */
     public function registeredUserDelete($id)
     {
-        // লারাভেলের পলিসি বা মিডলওয়্যার ব্যবহার করা ভালো, তবে এখানে কন্ডিশন ঠিক করা হলো
+       
         if (Auth::user()->user_type == 1 || Auth::user()->user_type == 2) {
             $user = User::findOrFail($id);
             
@@ -521,6 +526,58 @@ class RegisteredUserController extends Controller
             return Redirect()->back();
         }
         return Redirect()->route('home');
+    }
+
+    public function getContactInfo(Request $request, $id)
+    {
+        $biodataId = $request->input('biodata_id');
+        $userId = $request->input('user_id');
+
+        // চেক করা হচ্ছে যে ইউজারটি ইতিমধ্যে কানেক্টেড কিনা
+        if (Auth::user()->hasConnectedWith($biodataId)) {
+            session()->flash('info', 'You have already connected with this user.');
+            return redirect()->back();
+        }
+
+        // AssignConnection এ নতুন রেকর্ড তৈরি করা হচ্ছে
+        \App\Models\AssignConnection::create([
+            'user_id' => $userId,
+            'biodata_id' => $biodataId,
+            'package_purchase_id' => $request->input('package_purchase_id'),
+           
+        ]);
+
+        session()->flash('success', 'You have successfully connected with the user. Contact information will be available soon.');
+        return redirect()->back();
+    }
+    public function regetContactInfo(Request $request)
+    {
+       
+        $biodataId = $request->input('biodata_id');
+        $userId = $request->input('user_id');
+
+        // চেক করা হচ্ছে যে ইউজারটি ইতিমধ্যে কানেক্টেড কিনা
+        if (Auth::user()->hasConnectedWith($biodataId)) {
+          AssignConnection::where(['biodata_id'=>$biodataId, 'user_id'=>$userId])->delete();
+
+      AssignConnection::create([
+            'user_id' => $userId,
+            'biodata_id' => $biodataId,
+            'package_purchase_id' => $request->input('package_purchase_id'),
+           
+        ]);
+
+        session()->flash('success', 'You have successfully reconnected with the user. Contact information will be available soon.');
+        return redirect()->back();
+    }
+    }
+
+    public function myPurchaseBiodata(Request $request, $id){
+            $purchasedItems = AssignConnection::where('user_id', Auth::id())->where('package_purchase_id',$id)
+            ->latest()
+            ->paginate(15); 
+
+        return view('frontend.pages.my_purchase_biodata', compact('purchasedItems'));
     }
 
     

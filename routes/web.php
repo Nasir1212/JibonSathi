@@ -35,6 +35,7 @@ Route::match(['get', 'post'],'stripe.charge', [RegisteredUserController::class, 
 // Profile
 Route::get('/viewProfile', [RegisteredUserController::class, 'viewProfile'])->name('viewProfile');
 Route::get('/myPurchase', [RegisteredUserController::class, 'myPurchase'])->name('myPurchase');
+Route::get('/myPurchaseBiodata/{id}', [RegisteredUserController::class, 'myPurchaseBiodata'])->name('myPurchaseBiodata');
 // Update Profile Steps
 Route::post('/update_user_header/{id}', [RegisteredUserController::class, 'update_user_header']);
 Route::post('/update_user_delails/{id}', [RegisteredUserController::class, 'update_user_delails']);
@@ -55,6 +56,8 @@ Route::post('/testimonial/{id}', [RegisteredUserController::class, 'testimonial'
 Route::get('/allMaleProfile', [RegisteredUserController::class, 'allMaleProfile'])->name('allMaleProfile');
 Route::get('/allFemaleProfile', [RegisteredUserController::class, 'allFemaleProfile'])->name('allFemaleProfile');
 Route::get('/detailsProfile/{id}', [RegisteredUserController::class, 'detailsProfile'])->name('detailsProfile')->middleware('verified');
+Route::post('/get-contact-info/{id}', [RegisteredUserController::class, 'getContactInfo'])->name('get-contact-info')->middleware('verified');
+Route::post('/re-get-contact-info', [RegisteredUserController::class, 'regetContactInfo'])->name('re-get-contact-info')->middleware('verified');
 Route::get('/pendingUser', [RegisteredUserController::class, 'pendingUser'])->name('pendingUser')->middleware('verified');
 Route::get('/pendingUserView/{id}', [RegisteredUserController::class, 'pendingUserView'])->name('pendingUserView')->middleware('verified');
 Route::get('/registeredUserDeactive/{id}', [RegisteredUserController::class, 'deactive'])->name('deactive')->middleware('verified');

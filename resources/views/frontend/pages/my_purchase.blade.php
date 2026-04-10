@@ -16,18 +16,19 @@
                             <thead>
                                 <tr>
                                     <th> Date </th>
-                                    <th>Package ID </th>
+                                    <th>Package Name </th>
                                     <th> Payment Method </th>
                                     <th> Amount </th>
                                     <th > TRX ID </th>
                                     <th> Status </th>
+                                    <th>  Biodata </th>
                                 </tr>
                             </thead>
                             <tbody>
                                 @forelse($user->myPurchases as $purchase)
                                     <tr>
                                         <td>{{ $purchase->payment_date ? \Carbon\Carbon::parse($purchase->payment_date)->format('d M, Y') : $purchase->created_at->format('d M, Y') }}</td>
-                                        <td><span class="badge badge-info">Package #{{ $purchase->package_id }}</span></td>
+                                        <td><span class="badge badge-info"> #{{ $purchase->package->name }}</span></td>
                                         <td>
                                             <i class="fas fa-credit-card text-muted mr-1"></i> 
                                             {{ ucfirst($purchase->method) }}
@@ -42,6 +43,12 @@
                                             @else
                                                 <span class="badge badge-warning">{{ $purchase->status }}</span>
                                             @endif
+                                        </td>
+                                        <td>
+                                            <a class="btn btn-link" href="{{ route('myPurchaseBiodata', ['id' => $purchase->id]) }}"> <span class="">
+                                        {{ $purchase->usedConnections->count() }} 
+                                        </span></a>
+                                       
                                         </td>
                                     </tr>
                                 @empty
